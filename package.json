@@ -1,0 +1,32 @@
+{
+    "name": "pw-test",
+    "version": "1.0.0",
+    "description": "",
+    "license": "ISC",
+    "author": "Na Ha",
+    "main": "index.js",
+    "scripts": {
+        "test": "npx playwright test"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.1",
+        "@playwright/test": "^1.56.1",
+        "@stylistic/eslint-plugin": "^5.5.0",
+        "@stylistic/eslint-plugin-ts": "^4.4.1",
+        "@types/node": "^24.10.0",
+        "@typescript-eslint/eslint-plugin": "^8.46.3",
+        "dotenv": "^17.2.3",
+        "dotenv-safe": "^9.1.0",
+        "eslint": "^9.39.1",
+        "eslint-plugin-prettier": "^5.5.4",
+        "eslint-plugin-unicorn": "^62.0.0",
+        "globals": "^16.5.0",
+        "prettier": "^3.6.2",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.46.3"
+    },
+        "dependencies": {
+        "@faker-js/faker": "^10.1.0"
+    }
+}
