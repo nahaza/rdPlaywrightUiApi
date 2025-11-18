@@ -1,15 +1,7 @@
 import { expect, Locator, Page, Response } from '@playwright/test';
 
-export class TransactionComponent {
+export class TransactionAddComponent {
     public constructor(private page: Page) {}
-
-    public get incomes(): Locator {
-        return this.page.locator('[href="/incomes"]');
-    }
-
-    public get expenses(): Locator {
-        return this.page.locator('[href="/expenses"]');
-    }
 
     public get addTransactionButton(): Locator {
         return this.page.locator('.add-button');
@@ -42,12 +34,5 @@ export class TransactionComponent {
         await this.amountInput.fill(amount);
         await this.commentInput.fill(comment);
         await this.submitTransactionAndWaitForResponse(transactionType);
-    }
-
-    public async expensesClickAndWaitForResponse(): Promise<void> {
-        await Promise.all([
-            this.page.waitForResponse((resp) => resp.url().includes('api/v2.0/expenses') && resp.status() === 200),
-            this.expenses.click()
-        ]);
     }
 }
