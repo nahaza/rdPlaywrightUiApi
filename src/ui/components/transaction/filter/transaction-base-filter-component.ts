@@ -1,7 +1,7 @@
 import { Locator, Page, expect } from '@playwright/test';
 
 export class TransactionFilterComponent {
-    public constructor(private page: Page) {}
+    public constructor(protected page: Page) {}
 
     public get filterContainer(): Locator {
         return this.page.locator('.filters-section');
@@ -10,9 +10,11 @@ export class TransactionFilterComponent {
     public get resultsCount(): Locator {
         return this.page.locator('.results-count-header');
     }
+
     public get summary(): Locator {
         return this.page.locator('[class*="summary-item"]');
     }
+
     public get summaryLabel(): Locator {
         return this.page.locator('.summary-label');
     }
@@ -29,20 +31,12 @@ export class TransactionFilterComponent {
         return this.page.locator('.month-filter');
     }
 
-    public get filterGroup(): Locator {
-        return this.page.locator('.grouping-filter');
-    }
-
-    public get legendTable(): Locator {
-        return this.page.locator('.table-legend');
-    }
-
     public async validateTransactionFilterVisibility(): Promise<void> {
-        expect(await this.filterContainer.isVisible()).toBeTruthy();
-        expect(await this.resultsCount.isVisible()).toBeTruthy();
-        expect(await this.summaryLabel.isVisible()).toBeTruthy();
-        expect(await this.summaryAmount.isVisible()).toBeTruthy();
-        expect(await this.filterYear.isVisible()).toBeTruthy();
-        expect(await this.filterMonth.isVisible()).toBeTruthy();
+        await expect(this.filterContainer).toBeVisible();
+        await expect(this.resultsCount).toBeVisible();
+        await expect(this.summaryLabel).toBeVisible();
+        await expect(this.summaryAmount).toBeVisible();
+        await expect(this.filterYear).toBeVisible();
+        await expect(this.filterMonth).toBeVisible();
     }
 }

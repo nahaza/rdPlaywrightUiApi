@@ -38,10 +38,19 @@ export class LoginComponent {
         await this.password.fill(password);
         await this.submitAndWaitForResponse();
 
-        expect(await this.userInfo.isVisible()).toBeTruthy();
+        await expect(this.userInfo).toBeVisible();
     }
 
     public get welcomeTitle(): Locator {
         return this.page.locator('.main-content h1');
+    }
+}
+
+export class HeaderComponent {
+    public loginComponent: LoginComponent;
+
+    public constructor(private page: Page) {
+        this.page = page;
+        this.loginComponent = new LoginComponent(page);
     }
 }
