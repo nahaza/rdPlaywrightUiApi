@@ -11,15 +11,12 @@ dotenv.config();
 
 interface PageFixture {
     pageManager: PageManager;
-    userToLoginEmail: string | undefined;
     user: User | undefined;
     helpers: Helpers;
     apiManager: ApiManager;
 }
 
 export const test = base.extend<PageFixture>({
-    userToLoginEmail: undefined,
-
     // eslint-disable-next-line no-empty-pattern
     user: async ({}, use) => {
         // Load users.json dynamically after auth.setup has created it
@@ -28,16 +25,8 @@ export const test = base.extend<PageFixture>({
         await use((usersData as any).user1);
     },
 
-    page: async ({ browser, userToLoginEmail, user }, use) => {
-        // Load users.json dynamically after auth.setup has created it
-        const usersData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../.auth/users.json'), 'utf-8'));
-        let userToUse = user;
-
-        // If userToLoginEmail is provided, find user by email (backward compatibility)
-        if (userToLoginEmail && !user) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            userToUse = Object.values(usersData as any).find((u: any) => u.email === userToLoginEmail) as User;
-        }
+    page: async ({ browser, user }, use) => {
+        const userToUse = user;
 
         if (userToUse) {
             if (!userToUse.state) {
@@ -61,16 +50,8 @@ export const test = base.extend<PageFixture>({
         }
     },
 
-    request: async ({ browser, userToLoginEmail, user }, use) => {
-        // Load users.json dynamically after auth.setup has created it
-        const usersData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../.auth/users.json'), 'utf-8'));
-        let userToUse = user;
-
-        // If userToLoginEmail is provided, find user by email (backward compatibility)
-        if (userToLoginEmail && !user) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            userToUse = Object.values(usersData as any).find((u: any) => u.email === userToLoginEmail) as User;
-        }
+    request: async ({ browser, user }, use) => {
+        const userToUse = user;
 
         if (userToUse) {
             if (!userToUse.state) {
