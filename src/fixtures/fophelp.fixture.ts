@@ -4,8 +4,6 @@ import { Helpers } from '../helpers/helpers';
 import { ApiManager } from '../api/request-manager.api';
 import { User } from '../models';
 import dotenv from 'dotenv';
-import path from 'path';
-import * as fs from 'fs';
 
 dotenv.config();
 
@@ -17,13 +15,7 @@ interface PageFixture {
 }
 
 export const test = base.extend<PageFixture>({
-    // eslint-disable-next-line no-empty-pattern
-    user: async ({}, use) => {
-        // Load users.json dynamically after auth.setup has created it
-        const usersData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../.auth/users.json'), 'utf-8'));
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await use((usersData as any).user1);
-    },
+    user: undefined,
 
     page: async ({ browser, user }, use) => {
         const userToUse = user;

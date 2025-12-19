@@ -7,7 +7,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const usersFile = path.join(__dirname, '../.auth/users.json');
+const usersFile = path.join(__dirname, '../src/test-data/users.json');
 
 // Create users.json from environment variables
 const createUsersFromEnv = (): Record<string, User> => {
@@ -35,10 +35,10 @@ const createUsersFromEnv = (): Record<string, User> => {
         throw new Error('No users found in environment variables. Add USER1_EMAIL and USER1_PASSWORD to .env');
     }
 
-    // Create .auth directory if it doesn't exist
-    const authDir = path.dirname(usersFile);
-    if (!fs.existsSync(authDir)) {
-        fs.mkdirSync(authDir, { recursive: true });
+    // Create test-data directory if it doesn't exist
+    const testDataDir = path.dirname(usersFile);
+    if (!fs.existsSync(testDataDir)) {
+        fs.mkdirSync(testDataDir, { recursive: true });
     }
 
     return users;
