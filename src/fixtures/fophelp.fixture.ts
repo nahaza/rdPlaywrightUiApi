@@ -4,25 +4,47 @@ import { Helpers } from '../helpers/helpers';
 import { ApiManager } from '../api/request-manager.api';
 import { User } from '../models';
 import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
 
 dotenv.config();
 
 interface PageFixture {
     pageManager: PageManager;
-    user: User | undefined;
+    user: string | undefined;
     helpers: Helpers;
     apiManager: ApiManager;
 }
+
+const loadUserFromFile = (userName?: string): User | undefined => {
+    if (!userName) return undefined;
+
+    const authDir = path.join(__dirname, '../../.auth');
+    const stateFile = path.join(authDir, `${userName}.json`);
+
+    if (!fs.existsSync(stateFile)) {
+        throw new Error(
+            `Storage state file not found at ${stateFile}. Run auth setup first with: npx playwright test --project=auth-setup`
+        );
+    }
+
+    const storageState = JSON.parse(fs.readFileSync(stateFile, 'utf-8'));
+
+    return {
+        name: userName,
+        state: storageState
+    };
+};
 
 export const test = base.extend<PageFixture>({
     user: undefined,
 
     page: async ({ browser, user }, use) => {
-        const userToUse = user;
+        const userToUse = user ? loadUserFromFile(user) : undefined;
 
         if (userToUse) {
             if (!userToUse.state) {
-                throw new Error(`User ${userToUse.email} not authenticated. Run auth setup first.`);
+                throw new Error(`User ${user} not authenticated. Run auth setup first.`);
             }
 
             const context = await browser.newContext({
@@ -43,11 +65,11 @@ export const test = base.extend<PageFixture>({
     },
 
     request: async ({ browser, user }, use) => {
-        const userToUse = user;
+        const userToUse = user ? loadUserFromFile(user) : undefined;
 
         if (userToUse) {
             if (!userToUse.state) {
-                throw new Error(`User ${userToUse.email} not authenticated. Run auth setup first.`);
+                throw new Error(`User ${user} not authenticated. Run auth setup first.`);
             }
 
             const context = await browser.newContext({

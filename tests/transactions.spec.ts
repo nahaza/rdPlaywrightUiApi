@@ -2,11 +2,10 @@ import { expect } from '@playwright/test';
 import { test } from '../src/fixtures/fophelp.fixture';
 import { ITransactionData, TransactionTypes } from '../src/models/index';
 import { elementText } from '../src/test-data/element-text';
-import { loadUsersData } from '../src/helpers/load-users.helper';
+import { UserList } from 'src/test-data/user-list';
 
 test.describe('User transactions tests', { tag: '@smoke' }, () => {
-    const users = loadUsersData();
-    test.use({ user: users.user1 });
+    test.use({ user: UserList.user1 });
 
     test('Elements visibility on loggedIn navigation to Expense page with no rows', async ({ pageManager }) => {
         await pageManager.expensePage.navigateToAndWaitForResponse();

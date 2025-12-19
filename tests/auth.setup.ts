@@ -1,17 +1,15 @@
 import { test as setup, expect } from '@playwright/test';
 import { LoginComponent } from '../src/ui/components/header/login-component';
-import { StorageState, User } from '../src/models';
+import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
-import dotenv from 'dotenv';
 
 dotenv.config();
 
-const usersFile = path.join(__dirname, '../src/test-data/users.json');
+const authDir = path.join(__dirname, '../.auth');
 
-// Create users.json from environment variables
-const createUsersFromEnv = (): Record<string, User> => {
-    const users: Record<string, User> = {};
+const createUsersFromEnv = (): Record<string, { email: string; password: string }> => {
+    const users: Record<string, { email: string; password: string }> = {};
     let userIndex = 1;
 
     while (process.env[`USER${userIndex}_EMAIL`]) {
@@ -22,12 +20,7 @@ const createUsersFromEnv = (): Record<string, User> => {
             throw new Error(`USER${userIndex}_EMAIL and USER${userIndex}_PASSWORD must be set in .env`);
         }
 
-        users[`user${userIndex}`] = {
-            email,
-            password,
-            state: null
-        };
-
+        users[`user${userIndex}`] = { email, password };
         userIndex++;
     }
 
@@ -35,10 +28,8 @@ const createUsersFromEnv = (): Record<string, User> => {
         throw new Error('No users found in environment variables. Add USER1_EMAIL and USER1_PASSWORD to .env');
     }
 
-    // Create test-data directory if it doesn't exist
-    const testDataDir = path.dirname(usersFile);
-    if (!fs.existsSync(testDataDir)) {
-        fs.mkdirSync(testDataDir, { recursive: true });
+    if (!fs.existsSync(authDir)) {
+        fs.mkdirSync(authDir, { recursive: true });
     }
 
     return users;
@@ -47,24 +38,24 @@ const createUsersFromEnv = (): Record<string, User> => {
 const usersData = createUsersFromEnv();
 
 setup('authenticate as user', async ({ browser }) => {
-    const updatedUsers: Record<string, User> = { ...usersData };
-
-    for (const [userName, user] of Object.entries(usersData)) {
+    for (const [userName, credentials] of Object.entries(usersData)) {
         const context = await browser.newContext();
         const page = await context.newPage();
         const loginComponent = new LoginComponent(page);
 
         await page.goto('/');
-        await loginComponent.login(user.email, user.password);
+        await loginComponent.login(credentials.email, credentials.password);
 
         await expect(loginComponent.submitButton).toHaveCount(0);
         expect(await loginComponent.welcomeTitle.isVisible()).toBeTruthy();
 
         const storageState = await context.storageState();
-        updatedUsers[userName].state = storageState as StorageState;
+
+        // Save storage state to .auth/user1.json, .auth/user2.json, etc.
+        const stateFile = path.join(authDir, `${userName}.json`);
+        fs.writeFileSync(stateFile, JSON.stringify(storageState, null, 2), 'utf-8');
+        console.log(`Storage state saved for ${userName} to ${stateFile}`);
 
         await context.close();
     }
-
-    fs.writeFileSync(usersFile, JSON.stringify(updatedUsers, null, 4), 'utf-8');
 });
