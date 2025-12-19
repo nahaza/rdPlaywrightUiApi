@@ -11,14 +11,23 @@ export default defineConfig({
     retries: process.env.CI ? 2 : 0,
     workers: 1,
     reporter: 'html',
+    timeout: 60000,
     use: {
-        trace: 'on-first-retry'
+        trace: 'on-first-retry',
+        baseURL: 'https://new.fophelp.pro',
+        navigationTimeout: 30000,
+        actionTimeout: 10000
     },
     projects: [
         {
+            name: 'auth-setup',
+            testMatch: /auth\.setup\.ts/
+        },
+        {
             name: 'chromium',
             testDir: './tests',
-            use: { baseURL: 'https://new.fophelp.pro' }
+            testIgnore: /auth\.setup\.ts/,
+            dependencies: ['auth-setup']
         }
     ]
 });

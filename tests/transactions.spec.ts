@@ -4,8 +4,6 @@ import { ITransactionData, TransactionTypes } from '../src/models/index';
 import { elementText } from '../src/test-data/element-text';
 
 test.describe('User transactions tests', { tag: '@smoke' }, () => {
-    test.use({ userToLoginEmail: process.env.USER_EMAIL });
-
     test('Elements visibility on loggedIn navigation to Expense page with no rows', async ({ pageManager }) => {
         await pageManager.expensePage.navigateToAndWaitForResponse();
 
@@ -29,7 +27,7 @@ test.describe('User transactions tests', { tag: '@smoke' }, () => {
         await expect(pageManager.incomePage.table.emptyTable).toBeVisible();
     });
 
-    test('Add Income transaction and verify table row on Income page', async ({ pageManager, helpers/*, apiManager */ }) => {
+    test('Add Income transaction and verify table row on Income page', async ({ pageManager, helpers, apiManager }) => {
         const transactionData = helpers.generateRandomTransaction({ type: TransactionTypes.INCOMES } as ITransactionData);
 
         await pageManager.incomePage.navigateToAndWaitForResponse();
@@ -39,10 +37,10 @@ test.describe('User transactions tests', { tag: '@smoke' }, () => {
         const rowTable = pageManager.incomePage.table.getRowData(transactionData);
         await pageManager.incomePage.table.verifyRowData(rowTable!, transactionData);
 
-        //await apiManager.incomeApi.removeAllIncomes();
+        await apiManager.incomeApi.removeAllIncomes();
     });
 
-    test('Add Expense transaction and verify table row on Expense page', async ({ pageManager, helpers/*, apiManager */}) => {
+    test('Add Expense transaction and verify table row on Expense page', async ({ pageManager, helpers, apiManager }) => {
         const transactionData = helpers.generateRandomTransaction({ type: TransactionTypes.EXPENSES } as ITransactionData);
 
         await pageManager.expensePage.navigateToAndWaitForResponse();
@@ -52,7 +50,7 @@ test.describe('User transactions tests', { tag: '@smoke' }, () => {
         const rowTable = pageManager.expensePage.table.getRowData(transactionData);
         await pageManager.expensePage.table.verifyRowData(rowTable!, transactionData);
 
-        //await apiManager.expenseApi.removeAllExpenses();
+        await apiManager.expenseApi.removeAllExpenses();
     });
 
     test('api', async ({ apiManager }) => {
