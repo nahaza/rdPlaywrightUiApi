@@ -1,13 +1,14 @@
 import { BaseApi } from './base.api';
+import { ApiResponse, Expense, Currency } from '../models';
 
 export class ExpenseApi extends BaseApi {
     public async addExpense(expenseData: {
         Cash: boolean;
         Comment: string;
-        Currency: string;
+        Currency: Currency;
         Date: string;
         Expense: string;
-    }): Promise<any> {
+    }): Promise<ApiResponse> {
         console.log('Adding expense with data:', expenseData);
         const response = await this.request.post('api/v2.0/expenses/add', {
             data: expenseData
@@ -15,7 +16,7 @@ export class ExpenseApi extends BaseApi {
         return response;
     }
 
-    public async deleteExpense(expenseData: { ID: string }): Promise<any> {
+    public async deleteExpense(expenseData: { ID: string }): Promise<ApiResponse> {
         console.log('Deleting expense with data:', expenseData);
         const response = await this.request.post('api/v2.0/expenses/delete', {
             data: expenseData
@@ -23,7 +24,7 @@ export class ExpenseApi extends BaseApi {
         return response;
     }
 
-    public async getExpenses(): Promise<any> {
+    public async getExpenses(): Promise<Expense[]> {
         const response = await this.request.get('api/v2.0/expenses');
         return await response.json();
     }
