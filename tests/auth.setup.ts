@@ -10,22 +10,26 @@ const authDir = path.join(__dirname, '../.auth');
 
 const createUsersFromEnv = (): Record<string, { email: string; password: string }> => {
     const users: Record<string, { email: string; password: string }> = {};
-    let userIndex = 1;
 
-    while (process.env[`USER${userIndex}_EMAIL`]) {
-        const email = process.env[`USER${userIndex}_EMAIL`];
-        const password = process.env[`USER${userIndex}_PASSWORD`];
+    Object.keys(process.env).forEach((key) => {
+        const match = key.match(/^USER[_]?(.+)_EMAIL$/i);
+        if (match) {
+            const userName = match[1].toLowerCase();
+            const email = process.env[key];
+            const password = process.env[key.replace('_EMAIL', '_PASSWORD')];
 
-        if (!email || !password) {
-            throw new Error(`USER${userIndex}_EMAIL and USER${userIndex}_PASSWORD must be set in .env`);
+            if (!email || !password) {
+                throw new Error(`${key} and ${key.replace('_EMAIL', '_PASSWORD')} must be set in .env`);
+            }
+
+            users[userName] = { email, password };
         }
-
-        users[`user${userIndex}`] = { email, password };
-        userIndex++;
-    }
+    });
 
     if (Object.keys(users).length === 0) {
-        throw new Error('No users found in environment variables. Add USER1_EMAIL and USER1_PASSWORD to .env');
+        throw new Error(
+            'No users found in environment variables. Add USER*_EMAIL and USER*_PASSWORD to .env (e.g., USER1_EMAIL, USER_FIRST_EMAIL)'
+        );
     }
 
     if (!fs.existsSync(authDir)) {
@@ -51,7 +55,6 @@ setup('authenticate as user', async ({ browser }) => {
 
         const storageState = await context.storageState();
 
-        // Save storage state to .auth/user1.json, .auth/user2.json, etc.
         const stateFile = path.join(authDir, `${userName}.json`);
         fs.writeFileSync(stateFile, JSON.stringify(storageState, null, 2), 'utf-8');
         console.log(`Storage state saved for ${userName} to ${stateFile}`);
