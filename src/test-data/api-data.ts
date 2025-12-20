@@ -1,5 +1,6 @@
 import { Currency } from '../models';
 import { faker } from '@faker-js/faker';
+import { TaxAmount } from './tax-amount';
 
 const getCurrentDate = (): string => {
     const today = new Date();
@@ -20,55 +21,83 @@ const getLastDayOfQuarter = (dateStr: string): string => {
     return `${year}-${String(lastMonth).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`;
 };
 
-const getRandomIncome = (): string => {
-    return faker.number.int({ min: 100, max: 5000 }).toString();
-};
-
-const getRandomExpense = (): string => {
-    return faker.number.int({ min: 50, max: 3000 }).toString();
+const generateTransactionAmount = (): string => {
+    return faker.number.int({ min: 50, max: 5000 }).toString();
 };
 
 export const apiTestData = {
-    generateIncomeData: (overrides?: Partial<{
-        Cash: boolean;
-        Comment: string;
-        Date: string;
-        Income: string;
-        Currency: Currency;
-    }>) => ({
+    generateIncomeData: (
+        overrides?: Partial<{
+            Cash: boolean;
+            Comment: string;
+            Date: string;
+            Income: string;
+            Currency: Currency;
+        }>
+    ) => ({
         Cash: false,
         Comment: faker.lorem.sentence(),
         Date: getCurrentDate(),
-        Income: getRandomIncome(),
+        Income: generateTransactionAmount(),
         Currency: Currency.UAH,
         ...overrides
     }),
 
-    generateExpenseData: (overrides?: Partial<{
-        Cash: boolean;
-        Comment: string;
-        Date: string;
-        Expense: string;
-        Currency: Currency;
-    }>) => ({
+    generateExpenseData: (
+        overrides?: Partial<{
+            Cash: boolean;
+            Comment: string;
+            Date: string;
+            Expense: string;
+            Currency: Currency;
+        }>
+    ) => ({
         Cash: false,
         Comment: faker.lorem.sentence(),
         Date: getCurrentDate(),
-        Expense: getRandomExpense(),
+        Expense: generateTransactionAmount(),
         Currency: Currency.UAH,
         ...overrides
     }),
 
-    generatePayTaxData: (taxId: string, overrides?: Partial<{
-        Comment: string;
-        Date: string;
-        Expenses: number;
-        FlatTax: number;
-        Incomes: number;
-        Payed: boolean;
-        SSP: number;
-        VAT: number;
-    }>) => ({
+    generatePayTaxData: (
+        taxId: string,
+        overrides?: Partial<{
+            Comment: string;
+            Date: string;
+            Expenses: number;
+            FlatTax: number;
+            Incomes: number;
+            Payed: boolean;
+            SSP: number;
+            VAT: number;
+        }>
+    ) => ({
+        Comment: faker.lorem.sentence(),
+        Date: getCurrentDate(),
+        Expenses: 122,
+        FlatTax: 0,
+        ID: taxId,
+        Incomes: 121,
+        Payed: true,
+        SSP: TaxAmount.esv,
+        VAT: 0,
+        ...overrides
+    }),
+
+    generateUnpayTaxData: (
+        taxId: string,
+        overrides?: Partial<{
+            Comment: string;
+            Date: string;
+            Expenses: number;
+            FlatTax: number;
+            Incomes: number;
+            Payed: boolean;
+            SSP: number;
+            VAT: number;
+        }>
+    ) => ({
         Comment: faker.lorem.sentence(),
         Date: getCurrentDate(),
         Expenses: 122,
@@ -81,45 +110,25 @@ export const apiTestData = {
         ...overrides
     }),
 
-    generateUnpayTaxData: (taxId: string, overrides?: Partial<{
-        Comment: string;
-        Date: string;
-        Expenses: number;
-        FlatTax: number;
-        Incomes: number;
-        Payed: boolean;
-        SSP: number;
-        VAT: number;
-    }>) => ({
-        Comment: faker.lorem.sentence(),
-        Date: getCurrentDate(),
-        Expenses: 122,
-        FlatTax: 0,
-        ID: taxId,
-        Incomes: 121,
-        Payed: true,
-        SSP: 1760,
-        VAT: 0,
-        ...overrides
-    }),
-
-    generateReportData: (overrides?: Partial<{
-        AmountEP: number;
-        AmountESV: number;
-        AmountMilitaryTax: number;
-        AmountPDV: number;
-        SumExpenses: number;
-        SumFlatTax: string;
-        SumIncomes: number;
-        SumTaxes: number;
-        TargetDate: string;
-        dtFrom: string;
-        dtTo: string;
-        sExpenses: string;
-    }>) => {
-        const AmountEP = 302.8;
-        const AmountESV = 1760;
-        const AmountMilitaryTax = 800;
+    generateReportData: (
+        overrides?: Partial<{
+            AmountEP: number;
+            AmountESV: number;
+            AmountMilitaryTax: number;
+            AmountPDV: number;
+            SumExpenses: number;
+            SumFlatTax: string;
+            SumIncomes: number;
+            SumTaxes: number;
+            TargetDate: string;
+            dtFrom: string;
+            dtTo: string;
+            sExpenses: string;
+        }>
+    ) => {
+        const AmountEP = TaxAmount.ep;
+        const AmountESV = TaxAmount.esv;
+        const AmountMilitaryTax = TaxAmount.militaryTax;
         const AmountPDV = 0;
         const SumTaxes = 0;
         const TargetDate = '2026-02-14';

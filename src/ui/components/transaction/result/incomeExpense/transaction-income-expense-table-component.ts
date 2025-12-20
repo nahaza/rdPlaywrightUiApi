@@ -44,7 +44,7 @@ export class TransactionIncomeExpenseTableComponent extends TransactionTableComp
     }
 
     public async verifyRowData(rowLocator: Locator, data: ITransactionData): Promise<void> {
-        await rowLocator.waitFor({ state: 'visible' });
+        await rowLocator.waitFor();
         await expect(this.amount(rowLocator)).toBeVisible();
         await expect(this.amount(rowLocator)).toHaveText(Number(data.amount!).toFixed(2).replace('.', ','));
 

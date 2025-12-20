@@ -9,13 +9,24 @@ export interface ITransactionData {
     type?: TransactionTypes;
 }
 
+export interface ITaxReportData {
+    date?: string;
+    income?: number | string;
+    expense?: number | string;
+    singleTax?: number | string;
+    singleSocialContribution?: number | string;
+    militaryTax?: number | string;
+    vatTax?: number | string;
+    action?: string;
+}
+
 export interface ITransactionTableComponent {
     get emptyTable(): Locator;
     get date(): Locator;
 
-    verifyRowData?(locator: Locator, dataFilter: ITransactionData): Promise<void>;
+    verifyRowData?(locator: Locator, dataFilter: ITransactionData | ITaxReportData): Promise<void>;
 
-    getRowData?(dataFilter: ITransactionData): Locator;
+    getRowData?(dataFilter: ITransactionData | ITaxReportData): Locator;
 }
 
 export enum TransactionTypes {

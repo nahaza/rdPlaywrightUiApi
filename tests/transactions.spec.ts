@@ -5,59 +5,10 @@ import { elementText } from '../src/test-data/element-text';
 import { UserList } from 'src/test-data/user-list';
 import { apiTestData, dateHelpers } from '../src/test-data/api-data';
 
-test.describe('User transactions tests', { tag: '@smoke' }, () => {
+test.describe('Integration api test', { tag: '@api' }, () => {
     test.use({ user: UserList.user1 });
 
-    test('Elements visibility on loggedIn navigation to Expense page with no rows', async ({ pageManager }) => {
-        await pageManager.expensePage.navigateToAndWaitForResponse();
-
-        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toBeVisible();
-        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toContainText(elementText.addExpenseButtonText);
-        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toBeEnabled();
-
-        await pageManager.expensePage.filter.validateTransactionFilterVisibility();
-        await expect(pageManager.expensePage.filter.filterGroup).toBeVisible();
-        await expect(pageManager.expensePage.table.emptyTable).toBeVisible();
-    });
-
-    test('Elements visibility on loggedIn navigation to Income page with no rows', async ({ pageManager }) => {
-        await pageManager.incomePage.navigateToAndWaitForResponse();
-
-        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toBeVisible();
-        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toContainText(elementText.addIncomeButtonText);
-        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toBeEnabled();
-        await pageManager.incomePage.filter.validateTransactionFilterVisibility();
-        await expect(pageManager.incomePage.filter.filterGroup).toBeVisible();
-        await expect(pageManager.incomePage.table.emptyTable).toBeVisible();
-    });
-
-    test('Add Income transaction and verify table row on Income page', async ({ pageManager, helpers, apiManager }) => {
-        const transactionData = helpers.generateRandomTransaction({ type: TransactionTypes.INCOMES } as ITransactionData);
-
-        await pageManager.incomePage.navigateToAndWaitForResponse();
-        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toBeVisible();
-        await pageManager.incomePage.addTransaction(transactionData);
-
-        const rowTable = pageManager.incomePage.table.getRowData(transactionData);
-        await pageManager.incomePage.table.verifyRowData(rowTable!, transactionData);
-
-        await apiManager.incomeApi.removeAllIncomes();
-    });
-
-    test('Add Expense transaction and verify table row on Expense page', async ({ pageManager, helpers, apiManager }) => {
-        const transactionData = helpers.generateRandomTransaction({ type: TransactionTypes.EXPENSES } as ITransactionData);
-
-        await pageManager.expensePage.navigateToAndWaitForResponse();
-        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toBeVisible();
-        await pageManager.expensePage.addTransaction(transactionData);
-
-        const rowTable = pageManager.expensePage.table.getRowData(transactionData);
-        await pageManager.expensePage.table.verifyRowData(rowTable!, transactionData);
-
-        await apiManager.expenseApi.removeAllExpenses();
-    });
-
-    test('api', async ({ apiManager }) => {
+    test('Integration api test', async ({ apiManager }) => {
         const incomeData = apiTestData.generateIncomeData();
         const income = await apiManager.incomeApi.addIncome(incomeData);
 
@@ -89,20 +40,63 @@ test.describe('User transactions tests', { tag: '@smoke' }, () => {
             })
         );
 
+        const submitReportResponse = await apiManager.reportApi.submitReport(reportData);
+        const submitReportText = await submitReportResponse.text();
+        const reportId = submitReportText.split('report ')[1];
+
+        await apiManager.reportApi.unsubmitReport({ id: reportId });
         apiManager.taxApi.unpayTax(
             apiTestData.generateUnpayTaxData(tax!.id, {
                 Incomes: reportData.SumIncomes,
                 Expenses: reportData.SumExpenses
             })
         );
-
-        const submitReportResponse = await apiManager.reportApi.submitReport(reportData);
-        const submitReportText = await submitReportResponse.text();
-
-        const reportId = submitReportText.split('report ')[1];
-
-        await apiManager.reportApi.unsubmitReport({ id: reportId });
         await apiManager.incomeApi.deleteIncome({ ID: id });
         await apiManager.expenseApi.deleteExpense({ ID: expenseId });
+    });
+});
+
+test.describe('User transactions tests', { tag: '@smoke' }, () => {
+    test.use({ user: UserList.user1 });
+
+    test('Elements visibility on loggedIn navigation to Income page with no rows', async ({ pageManager }) => {
+        await pageManager.incomePage.navigateToAndWaitForResponse();
+
+        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toBeVisible();
+        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toContainText(elementText.addIncomeButtonText);
+        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toBeEnabled();
+        await pageManager.incomePage.filter.validateTransactionFilterVisibility();
+        await expect(pageManager.incomePage.filter.filterGroup).toBeVisible();
+        await expect(pageManager.incomePage.table.emptyTable).toBeVisible();
+    });
+
+    test('Add Income transaction and verify table row on Income, Tax page', async ({ pageManager, helpers, apiManager }) => {
+        const transactionData = helpers.generateRandomTransaction({ type: TransactionTypes.INCOMES } as ITransactionData);
+
+        await pageManager.incomePage.navigateToAndWaitForResponse();
+        await expect(pageManager.incomePage.transactionAddComponent.addTransactionButton).toBeVisible();
+        await pageManager.incomePage.addTransaction(transactionData);
+
+        const rowTable = pageManager.incomePage.table.getRowData(transactionData);
+        await pageManager.incomePage.table.verifyRowData(rowTable!, transactionData);
+
+        const rowTaxTable = pageManager.taxPage.table.getRowData({ date: 'Грудень' });
+        await pageManager.taxPage.navigateToAndWaitForResponse();
+        await pageManager.taxPage.table.verifyRowData(rowTaxTable!, { income: transactionData.amount, expense: 0 });
+
+        await apiManager.incomeApi.removeAllIncomes();
+    });
+
+    test('Add Expense transaction and verify table row on Expense page', async ({ pageManager, helpers, apiManager }) => {
+        const transactionData = helpers.generateRandomTransaction({ type: TransactionTypes.EXPENSES } as ITransactionData);
+
+        await pageManager.expensePage.navigateToAndWaitForResponse();
+        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toBeVisible();
+        await pageManager.expensePage.addTransaction(transactionData);
+
+        const rowTable = pageManager.expensePage.table.getRowData(transactionData);
+        await pageManager.expensePage.table.verifyRowData(rowTable!, transactionData);
+
+        await apiManager.expenseApi.removeAllExpenses();
     });
 });

@@ -6,4 +6,15 @@ export class TaxPage extends BasePage<TransactionTaxReportFilterComponent, Trans
     public constructor(page: Page) {
         super(page, new TransactionTaxReportFilterComponent(page), new TransactionTaxTableComponent(page));
     }
+
+    public async navigateTo(): Promise<void> {
+        await this.page.goto('/taxes/all');
+    }
+
+    public async navigateToAndWaitForResponse(): Promise<void> {
+        await Promise.all([
+            this.page.waitForResponse((resp) => resp.url().includes('api/v2/taxes') && resp.status() === 200),
+            this.navigateTo()
+        ]);
+    }
 }

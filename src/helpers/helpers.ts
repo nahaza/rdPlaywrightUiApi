@@ -12,3 +12,7 @@ export class Helpers {
         return { amount, comment, currency, cash, type };
     }
 }
+
+export function formatAmount(amount: number | string): string {
+    return Number(amount).toFixed(2).replace('.', ',');
+}

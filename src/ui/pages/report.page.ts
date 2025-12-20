@@ -6,4 +6,15 @@ export class ReportPage extends BasePage<TransactionTaxReportFilterComponent, Tr
     public constructor(page: Page) {
         super(page, new TransactionTaxReportFilterComponent(page), new TransactionReportTableComponent(page));
     }
+
+    public async navigateTo(): Promise<void> {
+        await this.page.goto('/reports/all');
+    }
+
+    public async navigateToAndWaitForResponse(): Promise<void> {
+        await Promise.all([
+            this.page.waitForResponse((resp) => resp.url().includes('api/v2/reports') && resp.status() === 200),
+            this.navigateTo()
+        ]);
+    }
 }
