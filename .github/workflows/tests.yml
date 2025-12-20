@@ -56,13 +56,13 @@ jobs:
           name: api-test-results
           path: playwright-report/
           retention-days: 7
+          if-no-files-found: 'warn'
 
   ui-tests:
     name: UI Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Always run UI tests after API (even if API failed)
-    # UI tests depend on API tests completing (but not on success)
     needs: api-tests
     if: |
       always() && (
@@ -100,3 +100,4 @@ jobs:
           name: ui-test-results
           path: playwright-report/
           retention-days: 7
+          if-no-files-found: 'warn'
