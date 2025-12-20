@@ -2,9 +2,9 @@ name: E2E Tests
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   workflow_dispatch:
     inputs:
       test-type:
@@ -23,7 +23,7 @@ jobs:
       github.event_name != 'workflow_dispatch' ||
       github.event.inputs.test-type == 'all' ||
       github.event.inputs.test-type == 'api'
-    uses: ./.github/workflows/run-tests.yml
+    uses: ./.github/workflows/templates/run-tests.yml
     with:
       test-command: npm run test-api
       artifact-name: api-test-results
@@ -33,11 +33,13 @@ jobs:
 
   ui-tests:
     if: |
-      github.event_name != 'workflow_dispatch' ||
-      github.event.inputs.test-type == 'all' ||
-      github.event.inputs.test-type == 'ui'
+      always() && (
+        github.event_name != 'workflow_dispatch' ||
+        github.event.inputs.test-type == 'all' ||
+        github.event.inputs.test-type == 'ui'
+      )
     needs: api-tests
-    uses: ./.github/workflows/run-tests.yml
+    uses: ./.github/workflows/templates/run-tests.yml
     with:
       test-command: npm run test-ui
       artifact-name: ui-test-results
