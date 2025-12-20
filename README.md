@@ -123,19 +123,6 @@ Before workflows run, add these secrets to your repository settings:
     - `USER1_PASSWORD` - Your FOP Help account password
       You could add more USERname_EMAIL, USERname_PASSWORD if necessary
 
-**Local Environment Setup:**
-
-For local testing, create a `.env` file in the project root:
-
-```
-USER1_EMAIL=your_email@example.com
-USER1_PASSWORD=your_password
-```
-
-You could add more USERname_EMAIL, USERname_PASSWORD if necessary
-
-The credentials must match those used in GitHub Secrets for consistent test behavior.
-
 ## Project Structure
 
 ```
