@@ -23,7 +23,7 @@ jobs:
       github.event_name != 'workflow_dispatch' ||
       github.event.inputs.test-type == 'all' ||
       github.event.inputs.test-type == 'api'
-    uses: ./.github/workflows/templates/run-tests.yml
+    uses: ./.github/workflows/run-tests.yml
     with:
       test-command: npm run test-api
       artifact-name: api-test-results
@@ -39,7 +39,7 @@ jobs:
         github.event.inputs.test-type == 'ui'
       )
     needs: api-tests
-    uses: ./.github/workflows/templates/run-tests.yml
+    uses: ./.github/workflows/run-tests.yml
     with:
       test-command: npm run test-ui
       artifact-name: ui-test-results
