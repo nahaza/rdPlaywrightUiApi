@@ -5,6 +5,7 @@
 This project contains automated E2E tests for the FOP Help web application. Tests cover functionality for working with incomes, expenses, taxes, and reports.
 
 Tests are organized with tags:
+
 - `@ui` - UI tests for user interface interactions
 - `@api` - API tests for backend functionality
 
@@ -83,18 +84,34 @@ This project includes automated CI/CD workflows:
 
 ### Test Workflows
 
-The `.github/workflows/tests.yml` file defines two parallel jobs:
+The `.github/workflows/tests.yml` file defines two sequential jobs:
 
 1. **API Tests** - Runs all API tests with the `@api` tag
-2. **UI Tests** - Runs all UI tests with the `@ui` tag
+2. **UI Tests** - Runs all UI tests with the `@ui` tag (after API tests complete)
 
-Both jobs:
-- Trigger on push to `main` and `develop` branches
-- Run on pull requests to `main` and `develop` branches
-- Use Node.js 18
-- Install Playwright browsers
-- Use `USER*name*_EMAIL` and `USER*name*_PASSWORD` secrets for authentication
-- Upload test results as artifacts
+**Execution Flow:**
+
+- API tests run first
+- UI tests start after API tests complete (regardless of API test result)
+- If API tests fail, UI tests still run
+- All test results are uploaded as artifacts
+
+**Triggers:**
+
+- Automatically on push to `main` branches
+- Automatically on pull requests to `main` branches
+- Manual trigger via `workflow_dispatch` with options to run:
+    - `all` - Run both API and UI tests (default)
+    - `api` - Run only API tests
+    - `ui` - Run only UI tests
+
+**Each job:**
+
+- Uses Node.js 18 with npm caching
+- Installs dependencies and Playwright browsers
+- Runs the respective test command
+- Uploads test results as artifacts (retained for 7 days)
+- Uses GitHub secrets for authentication credentials
 
 ### Setting up GitHub Secrets
 
@@ -102,17 +119,20 @@ Before workflows run, add these secrets to your repository settings:
 
 1. Go to Settings → Secrets and variables → Actions
 2. Add the following secrets:
-   - `USER*name*_EMAIL` - Your FOP Help account email
-   - `USER*name*_PASSWORD` - Your FOP Help account password
+    - `USER1_EMAIL` - Your FOP Help account email
+    - `USER1_PASSWORD` - Your FOP Help account password
+      You could add more USERname_EMAIL, USERname_PASSWORD if necessary
 
 **Local Environment Setup:**
 
 For local testing, create a `.env` file in the project root:
 
 ```
-USER*name*_EMAIL=your_email@example.com
-USER*name*_PASSWORD=your_password
+USER1_EMAIL=your_email@example.com
+USER1_PASSWORD=your_password
 ```
+
+You could add more USERname_EMAIL, USERname_PASSWORD if necessary
 
 The credentials must match those used in GitHub Secrets for consistent test behavior.
 
@@ -136,7 +156,6 @@ pw-test/
 
 ## Prerequisites
 
-- Node.js 24.* installed
+- Node.js 24.\* installed
 - Active account on https://new.fophelp.pro/
 - Valid credentials in `.env` file
-

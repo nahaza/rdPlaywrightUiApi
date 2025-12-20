@@ -5,12 +5,28 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      test-type:
+        description: 'Which tests to run?'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - api
+          - ui
 
 jobs:
   api-tests:
     name: API Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Run API tests if: all tests selected OR api-only selected OR on push/PR (runs all)
+    if: |
+      github.event_name != 'workflow_dispatch' ||
+      github.event.inputs.test-type == 'all' ||
+      github.event.inputs.test-type == 'api'
 
     steps:
       - name: Checkout code
@@ -39,11 +55,21 @@ jobs:
         with:
           name: api-test-results
           path: playwright-report/
+          retention-days: 7
 
   ui-tests:
     name: UI Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Always run UI tests after API (even if API failed)
+    # UI tests depend on API tests completing (but not on success)
+    needs: api-tests
+    if: |
+      always() && (
+        github.event_name != 'workflow_dispatch' ||
+        github.event.inputs.test-type == 'all' ||
+        github.event.inputs.test-type == 'ui'
+      )
 
     steps:
       - name: Checkout code
@@ -73,3 +99,4 @@ jobs:
         with:
           name: ui-test-results
           path: playwright-report/
+          retention-days: 7
