@@ -56,7 +56,7 @@ test.describe('Integration api test', { tag: '@api' }, () => {
     });
 });
 
-test.describe('User transactions tests', { tag: '@smoke' }, () => {
+test.describe('User transactions tests', { tag: '@ui' }, () => {
     test.use({ user: UserList.user1 });
 
     test('Elements visibility on loggedIn navigation to Income page with no rows', async ({ pageManager }) => {

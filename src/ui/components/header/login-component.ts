@@ -25,7 +25,10 @@ export class LoginComponent {
 
     public async submitAndWaitForResponse(): Promise<Response> {
         const [response] = await Promise.all([
-            this.page.waitForResponse((resp) => resp.url().includes('/api/react/authenticate/login') && resp.status() === 200),
+            this.page.waitForResponse(
+                (resp) => resp.url().includes('/api/react/authenticate/login') && resp.status() === 200,
+                { timeout: 30000 }
+            ),
             this.submitButton.click()
         ]);
 
