@@ -2,9 +2,9 @@ name: E2E Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
     inputs:
       test-type:
@@ -19,85 +19,28 @@ on:
 
 jobs:
   api-tests:
-    name: API Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Run API tests if: all tests selected OR api-only selected OR on push/PR (runs all)
     if: |
       github.event_name != 'workflow_dispatch' ||
       github.event.inputs.test-type == 'all' ||
       github.event.inputs.test-type == 'api'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
-
-      - name: Run API tests
-        run: npm run test-api
-        env:
-          USER1_EMAIL: ${{ secrets.USER1_EMAIL }}
-          USER1_PASSWORD: ${{ secrets.USER1_PASSWORD }}
-
-      - name: Upload API test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-test-results
-          path: playwright-report/
-          retention-days: 7
-          if-no-files-found: 'warn'
+    uses: ./.github/workflows/run-tests.yml
+    with:
+      test-command: npm run test-api
+      artifact-name: api-test-results
+    secrets:
+      USER1_EMAIL: ${{ secrets.USER1_EMAIL }}
+      USER1_PASSWORD: ${{ secrets.USER1_PASSWORD }}
 
   ui-tests:
-    name: UI Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Always run UI tests after API (even if API failed)
-    needs: api-tests
     if: |
-      always() && (
-        github.event_name != 'workflow_dispatch' ||
-        github.event.inputs.test-type == 'all' ||
-        github.event.inputs.test-type == 'ui'
-      )
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
-
-      - name: Run UI tests
-        run: npm run test-ui
-        env:
-          USER1_EMAIL: ${{ secrets.USER1_EMAIL }}
-          USER1_PASSWORD: ${{ secrets.USER1_PASSWORD }}
-
-      - name: Upload UI test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-test-results
-          path: playwright-report/
-          retention-days: 7
-          if-no-files-found: 'warn'
+      github.event_name != 'workflow_dispatch' ||
+      github.event.inputs.test-type == 'all' ||
+      github.event.inputs.test-type == 'ui'
+    needs: api-tests
+    uses: ./.github/workflows/run-tests.yml
+    with:
+      test-command: npm run test-ui
+      artifact-name: ui-test-results
+    secrets:
+      USER1_EMAIL: ${{ secrets.USER1_EMAIL }}
+      USER1_PASSWORD: ${{ secrets.USER1_PASSWORD }}
