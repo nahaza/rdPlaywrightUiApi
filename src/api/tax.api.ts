@@ -9,7 +9,6 @@ export class TaxApi extends BaseApi {
     }
 
     public async getTax(taxData: { dtTo: string }): Promise<Tax | undefined> {
-        console.log('Getting tax with data:', taxData);
         const taxes = await this.getTaxes();
         const tax = taxes.find((t: Tax) => t.dtTo.includes(taxData.dtTo));
         return tax;
@@ -26,7 +25,6 @@ export class TaxApi extends BaseApi {
         SSP: number;
         VAT: number;
     }): Promise<ApiResponse> {
-        console.log('Paying tax with data:', taxData);
         const response = await this.request.post('api/v2/taxes/pay', {
             data: taxData
         });
@@ -44,7 +42,6 @@ export class TaxApi extends BaseApi {
         SSP: number;
         VAT: number;
     }): Promise<ApiResponse> {
-        console.log('Removing paid tax with data:', taxData);
         const response = await this.request.post('api/v2/taxes/remove', {
             data: taxData
         });

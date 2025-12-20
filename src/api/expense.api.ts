@@ -9,7 +9,6 @@ export class ExpenseApi extends BaseApi {
         Date: string;
         Expense: string;
     }): Promise<ApiResponse> {
-        console.log('Adding expense with data:', expenseData);
         const response = await this.request.post('api/v2.0/expenses/add', {
             data: expenseData
         });
@@ -17,7 +16,6 @@ export class ExpenseApi extends BaseApi {
     }
 
     public async deleteExpense(expenseData: { ID: string }): Promise<ApiResponse> {
-        console.log('Deleting expense with data:', expenseData);
         const response = await this.request.post('api/v2.0/expenses/delete', {
             data: expenseData
         });

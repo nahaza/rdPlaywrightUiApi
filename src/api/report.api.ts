@@ -8,7 +8,6 @@ export class ReportApi extends BaseApi {
     }
 
     public async getReport(reportData: { dtTo: string }): Promise<ReportData | undefined> {
-        console.log('Getting report with data:', reportData);
         const reports = await this.getReports();
         const report = reports.find((r: ReportData) => r.dtTo.includes(reportData.dtTo));
         return report;
@@ -28,7 +27,6 @@ export class ReportApi extends BaseApi {
         dtTo: string;
         sExpenses: string;
     }): Promise<ApiResponse> {
-        console.log('Submitting report with data:', reportData);
         const response = await this.request.post('api/v2.0/reports/save', {
             data: reportData
         });
@@ -36,7 +34,6 @@ export class ReportApi extends BaseApi {
     }
 
     public async unsubmitReport(reportData: { id: string }): Promise<ApiResponse> {
-        console.log('Removing report submission with data:', reportData);
         const response = await this.request.post(`api/v2.0/reports/remove?repID=${reportData.id}`);
         return response;
     }
@@ -49,7 +46,6 @@ export class ReportApi extends BaseApi {
     public async unsubmitAllReports(): Promise<void> {
         const reports = await this.getSubmittedAllReports();
         if (!reports) {
-            console.log('No submitted reports found.');
             return;
         }
         for (const report of reports) {

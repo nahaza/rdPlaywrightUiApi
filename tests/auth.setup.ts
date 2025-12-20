@@ -57,7 +57,6 @@ setup('authenticate as user', async ({ browser }) => {
 
         const stateFile = path.join(authDir, `${userName}.json`);
         fs.writeFileSync(stateFile, JSON.stringify(storageState, null, 2), 'utf-8');
-        console.log(`Storage state saved for ${userName} to ${stateFile}`);
 
         await context.close();
     }
