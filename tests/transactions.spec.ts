@@ -59,6 +59,18 @@ test.describe('Integration api test', { tag: '@api' }, () => {
 test.describe('User transactions tests', { tag: '@ui' }, () => {
     test.use({ user: UserList.user1 });
 
+    test('Elements visibility on loggedIn navigation to Expense page with no rows', async ({ pageManager }) => {
+        await pageManager.expensePage.navigateToAndWaitForResponse();
+
+        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toBeVisible();
+        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toContainText(elementText.addExpenseButtonText);
+        await expect(pageManager.expensePage.transactionAddComponent.addTransactionButton).toBeEnabled();
+
+        await pageManager.expensePage.filter.validateTransactionFilterVisibility();
+        await expect(pageManager.expensePage.filter.filterGroup).toBeVisible();
+        await expect(pageManager.expensePage.table.emptyTable).toBeVisible();
+    });
+
     test('Elements visibility on loggedIn navigation to Income page with no rows', async ({ pageManager }) => {
         await pageManager.incomePage.navigateToAndWaitForResponse();
 
