@@ -55,7 +55,7 @@ export class ReportApi extends BaseApi {
             reports = (await reportsResponse.json!()) as ReportData[];
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : String(error);
-            console.error('No body from api/v2.0/reports/saved response', errorMessage);
+            console.log(`Response of api/v2.0/reports/saved does not have body: ${errorMessage}`);
             return;
         }
 
