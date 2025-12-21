@@ -33,8 +33,8 @@ npm install
 Create a `.env` file in the project root with the following variables:
 
 ```
-USER_EMAIL=your_email@example.com
-USER_PASSWORD=your_password
+USER1_EMAIL=your_email@example.com
+USER1_PASSWORD=your_password
 ```
 
 ### 4. Run tests
