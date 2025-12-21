@@ -11,7 +11,7 @@ Tests are organized with tags:
 
 ## Technologies Used
 
-- **Playwright** - E2E testing framework
+- **Playwright** - E2E testing framework and reporting (without sharding)
 - **TypeScript** - typed programming language
 - **Node.js** - JavaScript runtime environment
 - **ESLint** - static code analysis
