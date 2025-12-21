@@ -38,16 +38,31 @@ export class ReportApi extends BaseApi {
         return response;
     }
 
-    public async getSubmittedAllReports(): Promise<ReportData[]> {
+    public async getSubmittedAllReports(): Promise<ApiResponse> {
         const response = await this.request.get('api/v2.0/reports/saved');
-        return await response.json();
+        return response;
     }
 
     public async unsubmitAllReports(): Promise<void> {
-        const reports = await this.getSubmittedAllReports();
-        if (!reports) {
+        const reportsResponse = await this.getSubmittedAllReports();
+
+        if (!reportsResponse || reportsResponse.status() !== 204) {
             return;
         }
+
+        let reports: ReportData[] | null = null;
+        try {
+            reports = (await reportsResponse.json!()) as ReportData[];
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            console.error('No body from api/v2.0/reports/saved response', errorMessage);
+            return;
+        }
+
+        if (!reports || reports.length === 0) {
+            return;
+        }
+
         for (const report of reports) {
             await this.unsubmitReport({ id: report.id });
         }

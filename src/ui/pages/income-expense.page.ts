@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { BasePage } from './base.page';
 import {
     TransactionIncomeExpenseFilterComponent,
@@ -25,6 +25,7 @@ export class IncomeExpensePage extends BasePage<TransactionIncomeExpenseFilterCo
             this.page.waitForResponse((resp) => resp.url().includes(`api/v2.0/${this.type}`) && resp.status() === 200),
             this.navigateTo()
         ]);
+        await expect(this.transactionAddComponent.addTransactionButton).toBeVisible();
     }
 
     public async addTransaction(data: ITransactionData): Promise<void> {

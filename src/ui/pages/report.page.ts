@@ -13,7 +13,7 @@ export class ReportPage extends BasePage<TransactionTaxReportFilterComponent, Tr
 
     public async navigateToAndWaitForResponse(): Promise<void> {
         await Promise.all([
-            this.page.waitForResponse((resp) => resp.url().includes('api/v2/reports') && resp.status() === 200),
+            this.page.waitForResponse((resp) => resp.url().includes('api/v2.0/reports') && resp.status() === 200),
             this.navigateTo()
         ]);
     }

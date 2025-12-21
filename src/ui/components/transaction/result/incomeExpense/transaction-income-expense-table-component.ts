@@ -1,6 +1,7 @@
-import { expect, Locator } from '@playwright/test';
+import { expect, Locator, Response } from '@playwright/test';
 import { TransactionTableComponent } from '../transaction-base-table-component';
-import { ITransactionData } from 'src/models/transaction-interface';
+import { ITransactionData, TransactionTypes } from 'src/models/transaction-interface';
+import { elementText } from 'src/test-data/element-text';
 
 export class TransactionIncomeExpenseTableComponent extends TransactionTableComponent {
     public readonly amountLocator: string = '.amount-cell';
@@ -57,5 +58,20 @@ export class TransactionIncomeExpenseTableComponent extends TransactionTableComp
 
         await expect(this.modifyButton(rowLocator)).toBeVisible();
         await expect(this.deleteButton(rowLocator)).toBeVisible();
+    }
+
+    public async deleteTransactionAndWaitForResponse(rowLocator: Locator, transactionType: TransactionTypes): Promise<Response> {
+        this.page.on('dialog', async (dialog) => {
+            expect(dialog.type()).toBe('confirm');
+            expect(dialog.message()).toContain(elementText.deleteConfirmationText);
+            await dialog.accept();
+        });
+
+        const [response] = await Promise.all([
+            this.page.waitForResponse((resp) => resp.url().includes(`api/v2.0/${transactionType}/delete`) && resp.status() === 200),
+            this.deleteButton(rowLocator).click()
+        ]);
+
+        return response;
     }
 }

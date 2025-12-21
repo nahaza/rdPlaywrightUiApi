@@ -1,6 +1,7 @@
 export interface ApiResponse {
     status(): number;
-    text(): Promise<string>;
+    text?(): Promise<string>;
+    json?(): Promise<unknown>;
 }
 
 export interface Income {

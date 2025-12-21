@@ -1,25 +1,7 @@
 import { Currency } from '../models';
 import { faker } from '@faker-js/faker';
 import { TaxAmount } from './tax-amount';
-
-const getCurrentDate = (): string => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-};
-
-const getFirstDayOfMonth = (): string => {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-    return firstDay.toISOString().split('T')[0];
-};
-
-const getLastDayOfQuarter = (dateStr: string): string => {
-    const [year, month] = dateStr.split('-').map(Number);
-    const quarter = Math.floor((month - 1) / 3);
-    const lastMonth = (quarter + 1) * 3;
-    const lastDayOfMonth = new Date(year, lastMonth, 0).getDate();
-    return `${year}-${String(lastMonth).padStart(2, '0')}-${String(lastDayOfMonth).padStart(2, '0')}`;
-};
+import { getCurrentDate, getFirstDayOfMonth } from 'src/helpers/helpers';
 
 const generateTransactionAmount = (): string => {
     return faker.number.int({ min: 50, max: 5000 }).toString();
@@ -75,10 +57,10 @@ export const apiTestData = {
     ) => ({
         Comment: faker.lorem.sentence(),
         Date: getCurrentDate(),
-        Expenses: 122,
+        Expenses: 0,
         FlatTax: 0,
         ID: taxId,
-        Incomes: 121,
+        Incomes: 0,
         Payed: true,
         SSP: TaxAmount.esv,
         VAT: 0,
@@ -100,12 +82,12 @@ export const apiTestData = {
     ) => ({
         Comment: faker.lorem.sentence(),
         Date: getCurrentDate(),
-        Expenses: 122,
+        Expenses: 0,
         FlatTax: 0,
         ID: taxId,
-        Incomes: 121,
+        Incomes: 0,
         Payed: true,
-        SSP: 1760,
+        SSP: TaxAmount.esv,
         VAT: 0,
         ...overrides
     }),
@@ -142,7 +124,7 @@ export const apiTestData = {
             AmountMilitaryTax,
             AmountPDV,
             SumExpenses: 0,
-            SumFlatTax: (AmountESV / 100).toFixed(2),
+            SumFlatTax: AmountESV.toFixed(2),
             SumIncomes: 0,
             SumTaxes,
             TargetDate,
@@ -152,8 +134,4 @@ export const apiTestData = {
             ...overrides
         };
     }
-};
-
-export const dateHelpers = {
-    getLastDayOfQuarter
 };

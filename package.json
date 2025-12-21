@@ -4,7 +4,6 @@
     "description": "",
     "license": "ISC",
     "author": "Na Ha",
-    "type": "commonjs",
     "main": "index.js",
     "scripts": {
         "test-ui": "npx playwright test --grep @ui",

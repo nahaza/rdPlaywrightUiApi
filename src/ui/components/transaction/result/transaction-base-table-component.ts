@@ -10,4 +10,8 @@ export class TransactionTableComponent {
     public get date(): Locator {
         return this.page.locator('.date-cell');
     }
+
+    public async verifyEmptyTable(): Promise<void> {
+        await this.emptyTable.waitFor({ state: 'visible' });
+    }
 }
