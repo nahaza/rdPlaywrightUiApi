@@ -19,7 +19,7 @@ test.describe('Integration api test', { tag: '@api' }, () => {
         const income = await apiManager.incomeApi.addIncome(incomeData);
 
         const textIncome = await income.text!();
-        const id = textIncome.split('ID: ')[1];
+        const incomeId = textIncome.split('ID: ')[1];
 
         const expenseData = apiTestData.generateExpenseData();
         const expense = await apiManager.expenseApi.addExpense(expenseData);
@@ -57,7 +57,7 @@ test.describe('Integration api test', { tag: '@api' }, () => {
                 Expenses: reportData.SumExpenses
             })
         );
-        await apiManager.incomeApi.deleteIncome({ ID: id });
+        await apiManager.incomeApi.deleteIncome({ ID: incomeId });
         await apiManager.expenseApi.deleteExpense({ ID: expenseId });
     });
 });
