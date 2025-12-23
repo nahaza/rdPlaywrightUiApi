@@ -7,15 +7,15 @@ export class TransactionTaxTableComponent extends TransactionTaxReportBaseTableC
     public readonly monthLocator: string = '.month-cell';
     public readonly payButtonLocator: string = '.pay-btn';
 
-    public month(rowLocator: Locator): Locator {
+    public getMonth(rowLocator: Locator): Locator {
         return rowLocator.locator(this.monthLocator);
     }
 
-    public payButton(rowLocator: Locator): Locator {
+    public getPayButton(rowLocator: Locator): Locator {
         return rowLocator.locator(this.payButtonLocator);
     }
 
-    public quarterContainer(quarter: string): Locator {
+    public getQuarterContainer(quarter: string): Locator {
         return this.page.locator(`//div[@class='quarter-group'][.//h2[contains(text(), '${quarter}')]]`);
     }
 
@@ -34,8 +34,8 @@ export class TransactionTaxTableComponent extends TransactionTaxReportBaseTableC
     public async verifyRowMonth(rowLocator: Locator, month: string): Promise<void> {
         await rowLocator.waitFor();
 
-        await expect(this.month(rowLocator)).toBeVisible();
-        expect(await this.month(rowLocator).textContent()).toBe(month);
+        await expect(this.getMonth(rowLocator)).toBeVisible();
+        expect(await this.getMonth(rowLocator).textContent(), `Month ${month}`).toBe(month);
     }
 
     public async verifyRowData(rowLocator: Locator, data: ITaxReportData): Promise<void> {
@@ -48,7 +48,7 @@ export class TransactionTaxTableComponent extends TransactionTaxReportBaseTableC
     public async payTaxes(rowLocator: Locator): Promise<void> {
         await Promise.all([
             this.page.waitForResponse((resp) => resp.url().includes('api/v2/taxes/pay') && resp.status() === 200),
-            this.payButton(rowLocator).click()
+            this.getPayButton(rowLocator).click()
         ]);
     }
 }

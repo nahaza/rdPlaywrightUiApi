@@ -1,4 +1,5 @@
 export * from './header/login-component';
+export * from './header/header-component';
 export * from './navigation/navigation-component';
 export * from './transaction/add/transaction-add-component';
 export * from './transaction/filter/transaction-base-filter-component';

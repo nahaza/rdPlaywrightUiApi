@@ -12,31 +12,31 @@ export class TransactionIncomeExpenseTableComponent extends TransactionTableComp
     public readonly modifyButtonLocator: string = '.modify-btn';
     public readonly deleteButtonLocator: string = '.delete-btn';
 
-    public amount(rowLocator: Locator): Locator {
+    public getAmount(rowLocator: Locator): Locator {
         return rowLocator.locator(this.amountLocator);
     }
 
-    public currency(rowLocator: Locator): Locator {
+    public getCurrency(rowLocator: Locator): Locator {
         return rowLocator.locator(this.currencyLocator);
     }
 
-    public cash(rowLocator: Locator): Locator {
+    public getCash(rowLocator: Locator): Locator {
         return rowLocator.locator(this.cashLocator);
     }
 
-    public comment(rowLocator: Locator): Locator {
+    public getComment(rowLocator: Locator): Locator {
         return rowLocator.locator(this.commentLocator);
     }
 
-    public actions(rowLocator: Locator): Locator {
+    public getActions(rowLocator: Locator): Locator {
         return rowLocator.locator(this.actionsLocator);
     }
 
-    public modifyButton(rowLocator: Locator): Locator {
+    public getModifyButton(rowLocator: Locator): Locator {
         return rowLocator.locator(this.modifyButtonLocator);
     }
 
-    public deleteButton(rowLocator: Locator): Locator {
+    public getDeleteButton(rowLocator: Locator): Locator {
         return rowLocator.locator(this.deleteButtonLocator);
     }
 
@@ -45,19 +45,19 @@ export class TransactionIncomeExpenseTableComponent extends TransactionTableComp
     }
 
     public async verifyRowData(rowLocator: Locator, data: ITransactionData): Promise<void> {
+        const amount = Number(data.amount!).toFixed(2).replace('.', ',');
         await rowLocator.waitFor();
-        await expect(this.amount(rowLocator)).toBeVisible();
-        await expect(this.amount(rowLocator)).toHaveText(Number(data.amount!).toFixed(2).replace('.', ','));
+        await expect(this.getAmount(rowLocator)).toBeVisible();
+        await expect(this.getAmount(rowLocator), `Amount ${amount}`).toHaveText(amount);
 
-        await expect(this.currency(rowLocator)).toBeVisible();
-        await expect(this.currency(rowLocator)).toContainText(data.currency!);
-        await expect(this.cash(rowLocator)).toBeVisible();
-        await expect(this.cash(rowLocator)).toContainText(data.cash!);
-        await expect(this.comment(rowLocator)).toBeVisible();
-        await expect(this.comment(rowLocator)).toHaveText(data.comment!);
-
-        await expect(this.modifyButton(rowLocator)).toBeVisible();
-        await expect(this.deleteButton(rowLocator)).toBeVisible();
+        await expect(this.getCurrency(rowLocator)).toBeVisible();
+        await expect(this.getCurrency(rowLocator), `Currency ${data.currency!}`).toContainText(data.currency!);
+        await expect(this.getCash(rowLocator)).toBeVisible();
+        await expect(this.getCash(rowLocator), `Cash ${data.cash!}`).toContainText(data.cash!);
+        await expect(this.getComment(rowLocator)).toBeVisible();
+        await expect(this.getComment(rowLocator), `Comment ${data.comment!}`).toHaveText(data.comment!);
+        await expect(this.getModifyButton(rowLocator)).toBeVisible();
+        await expect(this.getDeleteButton(rowLocator)).toBeVisible();
     }
 
     public async deleteTransactionAndWaitForResponse(rowLocator: Locator, transactionType: TransactionTypes): Promise<Response> {
@@ -69,7 +69,7 @@ export class TransactionIncomeExpenseTableComponent extends TransactionTableComp
 
         const [response] = await Promise.all([
             this.page.waitForResponse((resp) => resp.url().includes(`api/v2.0/${transactionType}/delete`) && resp.status() === 200),
-            this.deleteButton(rowLocator).click()
+            this.getDeleteButton(rowLocator).click()
         ]);
 
         return response;

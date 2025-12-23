@@ -47,12 +47,3 @@ export class LoginComponent {
         return this.page.locator('.main-content h1');
     }
 }
-
-export class HeaderComponent {
-    public loginComponent: LoginComponent;
-
-    public constructor(private page: Page) {
-        this.page = page;
-        this.loginComponent = new LoginComponent(page);
-    }
-}

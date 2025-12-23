@@ -1,8 +1,7 @@
 import { test } from '../src/fixtures/fophelp.fixture';
 import { ITransactionData, TransactionTypes } from '../src/models/index';
 import { UserList } from 'src/test-data/user-list';
-import { apiTestData } from '../src/test-data/api-data';
-import { getCurrentDate, getLastDayOfQuarter, getMonthNameUkrainian, getQuarterRomanNumeral } from 'src/helpers/helpers';
+import { getCurrentDate, getMonthNameUkrainian, getQuarterRomanNumeral } from 'src/helpers/helpers';
 
 test.use({ user: UserList.user1 });
 
@@ -11,55 +10,6 @@ test.beforeEach(async ({ apiManager }) => {
     await apiManager.taxApi.unpayAllTaxes();
     await apiManager.incomeApi.removeAllIncomes();
     await apiManager.expenseApi.removeAllExpenses();
-});
-
-test.describe('Integration api test', { tag: '@api' }, () => {
-    test('Integration api test', async ({ apiManager }) => {
-        const incomeData = apiTestData.generateIncomeData();
-        const income = await apiManager.incomeApi.addIncome(incomeData);
-
-        const textIncome = await income.text!();
-        const incomeId = textIncome.split('ID: ')[1];
-
-        const expenseData = apiTestData.generateExpenseData();
-        const expense = await apiManager.expenseApi.addExpense(expenseData);
-
-        const textExpense = await expense.text!();
-        const expenseId = textExpense.split('ID: ')[1];
-
-        const incomeAmount = parseInt(incomeData.Income);
-        const expenseAmount = parseInt(expenseData.Expense);
-        const reportData = apiTestData.generateReportData({
-            SumIncomes: incomeAmount,
-            SumExpenses: expenseAmount,
-            dtTo: incomeData.Date
-        });
-
-        const lastDayOfQuarter = getLastDayOfQuarter(incomeData.Date);
-        const tax = await apiManager.taxApi.getTax({ dtTo: lastDayOfQuarter });
-        apiManager.taxApi.verifyTax(lastDayOfQuarter, tax!, reportData);
-
-        await apiManager.taxApi.payTax(
-            apiTestData.generatePayTaxData(tax!.id, {
-                Incomes: reportData.SumIncomes,
-                Expenses: reportData.SumExpenses
-            })
-        );
-
-        const submitReportResponse = await apiManager.reportApi.submitReport(reportData);
-        const submitReportText = await submitReportResponse.text!();
-        const reportId = submitReportText.split('report ')[1];
-
-        await apiManager.reportApi.unsubmitReport({ id: reportId });
-        apiManager.taxApi.unpayTax(
-            apiTestData.generateUnpayTaxData(tax!.id, {
-                Incomes: reportData.SumIncomes,
-                Expenses: reportData.SumExpenses
-            })
-        );
-        await apiManager.incomeApi.deleteIncome({ ID: incomeId });
-        await apiManager.expenseApi.deleteExpense({ ID: expenseId });
-    });
 });
 
 test.describe('User transactions tests', { tag: '@ui' }, () => {

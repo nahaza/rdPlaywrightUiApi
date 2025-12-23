@@ -7,11 +7,11 @@ import { elementText } from 'src/test-data/element-text';
 export class TransactionReportTableComponent extends TransactionTaxReportBaseTableComponent {
     public readonly quarterLocator: string = 'td:first-child';
 
-    public quarter(rowLocator: Locator): Locator {
+    public getQuarter(rowLocator: Locator): Locator {
         return rowLocator.locator(this.quarterLocator);
     }
 
-    public yearContainer(year: string): Locator {
+    public getYearContainer(year: string): Locator {
         return this.page.locator(`//div[@class='year-group'][.//h2[contains(text(), '${year}')]]`);
     }
 
@@ -46,8 +46,8 @@ export class TransactionReportTableComponent extends TransactionTaxReportBaseTab
     public async verifyRowQuarter(rowLocator: Locator, quarterName: string): Promise<void> {
         await rowLocator.waitFor();
 
-        await expect(this.quarter(rowLocator)).toBeVisible();
-        expect(await this.quarter(rowLocator).textContent()).toBe(quarterName);
+        await expect(this.getQuarter(rowLocator)).toBeVisible();
+        expect(await this.getQuarter(rowLocator).textContent(), `Quarter ${quarterName}`).toBe(quarterName);
     }
 
     public async verifyRowData(rowLocator: Locator, data: ITaxReportData, status = elementText.statusReportText.pending): Promise<void> {
@@ -56,7 +56,7 @@ export class TransactionReportTableComponent extends TransactionTaxReportBaseTab
 
         await super.verifyRowData(rowLocator, data);
         await this.verifyRowQuarter(rowLocator, `${quarter} квартал`);
-        await expect(this.dateReportTo).toContainText(reportToDate);
-        await expect(this.statusReport).toContainText(status);
+        await expect(this.dateReportTo, `Report to date ${reportToDate}`).toContainText(reportToDate);
+        await expect(this.statusReport, `Status ${status}`).toContainText(status);
     }
 }

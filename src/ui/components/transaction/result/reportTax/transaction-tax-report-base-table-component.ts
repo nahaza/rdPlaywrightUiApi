@@ -15,27 +15,27 @@ export class TransactionTaxReportBaseTableComponent extends TransactionTableComp
     public readonly currencyLocator: string = '.currency-cell';
     public readonly cashLocator: string = '.cash-cell';
 
-    public income(rowLocator: Locator): Locator {
+    public getIncome(rowLocator: Locator): Locator {
         return rowLocator.locator(this.incomeLocator);
     }
 
-    public expense(rowLocator: Locator): Locator {
+    public getExpense(rowLocator: Locator): Locator {
         return rowLocator.locator(this.expenseLocator);
     }
 
-    public singleTax(rowLocator: Locator): Locator {
+    public getSingleTax(rowLocator: Locator): Locator {
         return rowLocator.locator(this.singleTaxLocator);
     }
 
-    public singleSocialContribution(rowLocator: Locator): Locator {
+    public getSingleSocialContribution(rowLocator: Locator): Locator {
         return rowLocator.locator(this.singleSocialContributionLocator);
     }
 
-    public militaryTax(rowLocator: Locator): Locator {
+    public getMilitaryTax(rowLocator: Locator): Locator {
         return rowLocator.locator(this.militaryTaxLocator);
     }
 
-    public vatTax(rowLocator: Locator): Locator {
+    public getVatTax(rowLocator: Locator): Locator {
         return rowLocator.locator(this.vatTaxLocator);
     }
 
@@ -74,28 +74,30 @@ export class TransactionTaxReportBaseTableComponent extends TransactionTableComp
     public async verifyRowData(rowLocator: Locator, data: ITaxReportData): Promise<void> {
         await rowLocator.waitFor();
 
-        await expect(this.income(rowLocator)).toBeVisible();
-        const incomeText = await this.income(rowLocator).textContent();
-        await expect(extractAmountFromText(incomeText!)).toBe(formatAmount(data.income!));
+        await expect(this.getIncome(rowLocator)).toBeVisible();
+        const incomeText = await this.getIncome(rowLocator).textContent();
+        await expect(extractAmountFromText(incomeText!), `Income ${formatAmount(data.income!)}`).toBe(formatAmount(data.income!));
 
-        await expect(this.expense(rowLocator)).toBeVisible();
-        const expenseText = await this.expense(rowLocator).textContent();
-        await expect(extractAmountFromText(expenseText!)).toBe(formatAmount(data.expense!));
+        await expect(this.getExpense(rowLocator)).toBeVisible();
+        const expenseText = await this.getExpense(rowLocator).textContent();
+        await expect(extractAmountFromText(expenseText!), `Expense ${formatAmount(data.expense!)}`).toBe(formatAmount(data.expense!));
+        await expect(this.getSingleTax(rowLocator)).toBeVisible();
+        const singleTaxText = await this.getSingleTax(rowLocator).textContent();
+        await expect(extractAmountFromText(singleTaxText!), `Single Tax ${formatAmount(TaxAmount.ep)}`).toBe(formatAmount(TaxAmount.ep));
 
-        await expect(this.singleTax(rowLocator)).toBeVisible();
-        const singleTaxText = await this.singleTax(rowLocator).textContent();
-        await expect(extractAmountFromText(singleTaxText!)).toBe(formatAmount(TaxAmount.ep));
+        await expect(this.getSingleSocialContribution(rowLocator)).toBeVisible();
+        const singleSocialText = await this.getSingleSocialContribution(rowLocator).textContent();
+        await expect(extractAmountFromText(singleSocialText!), `Single Social Contribution ${formatAmount(TaxAmount.esv)}`).toBe(
+            formatAmount(TaxAmount.esv)
+        );
+        await expect(this.getMilitaryTax(rowLocator)).toBeVisible();
+        const militaryTaxText = await this.getMilitaryTax(rowLocator).textContent();
+        await expect(extractAmountFromText(militaryTaxText!), `Military Tax ${formatAmount(TaxAmount.militaryTax)}`).toBe(
+            formatAmount(TaxAmount.militaryTax)
+        );
 
-        await expect(this.singleSocialContribution(rowLocator)).toBeVisible();
-        const singleSocialText = await this.singleSocialContribution(rowLocator).textContent();
-        await expect(extractAmountFromText(singleSocialText!)).toBe(formatAmount(TaxAmount.esv));
-
-        await expect(this.militaryTax(rowLocator)).toBeVisible();
-        const militaryTaxText = await this.militaryTax(rowLocator).textContent();
-        await expect(extractAmountFromText(militaryTaxText!)).toBe(formatAmount(TaxAmount.militaryTax));
-
-        await expect(this.vatTax(rowLocator)).toBeVisible();
-        const vatTaxText = await this.vatTax(rowLocator).textContent();
-        await expect(extractAmountFromText(vatTaxText!)).toBe(formatAmount(TaxAmount.vat));
+        await expect(this.getVatTax(rowLocator)).toBeVisible();
+        const vatTaxText = await this.getVatTax(rowLocator).textContent();
+        await expect(extractAmountFromText(vatTaxText!), `VAT ${formatAmount(TaxAmount.vat)}`).toBe(formatAmount(TaxAmount.vat));
     }
 }
